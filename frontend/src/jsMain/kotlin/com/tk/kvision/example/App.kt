@@ -17,6 +17,11 @@ import io.kvision.panel.root
 import io.kvision.startApplication
 
 class App : Application() {
+
+    // ── CSS constants ──────────────────────────────────────────────────────
+    private val shellCss       = "flex h-screen overflow-hidden bg-gray-900"
+    private val contentAreaCss = "flex-1 overflow-hidden flex flex-col"
+
     override fun start() {
         // Create the two main content views once
         val gatewayView = GatewayAdminView()
@@ -24,7 +29,7 @@ class App : Application() {
 
         root("kvapp") {
             // Outer shell: sidebar + content area, full-screen
-            div(className = "flex h-screen overflow-hidden bg-gray-900") {
+            div(className = shellCss) {
 
                 // ── Left sidebar navigation ──────────────────────────────
                 add(SideMenuView { selectedId ->
@@ -33,7 +38,7 @@ class App : Application() {
                 })
 
                 // ── Main content area ─────────────────────────────────────
-                div(className = "flex-1 overflow-hidden flex flex-col") {
+                div(className = contentAreaCss) {
                     add(gatewayView)
                     add(configView)
                 }

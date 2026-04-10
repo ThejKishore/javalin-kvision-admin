@@ -102,9 +102,56 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     private val tabButtons = mutableListOf<Div>()
 
     // ── CSS constants ──────────────────────────────────────────────────────
-    private val inputCss =
-        "w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-    private val labelCss = "block text-sm font-medium text-gray-700 mb-1"
+    private val inputCss            = "w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+    private val labelCss            = "block text-sm font-medium text-gray-700 mb-1"
+    private val dialogWrapperCss    = "bg-white rounded-xl shadow-2xl w-full max-w-4xl mx-4 max-h-[90vh] flex flex-col overflow-hidden"
+    private val dialogHeaderCss     = "flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50 flex-shrink-0"
+    private val closeBtnCss         = "p-1.5 text-gray-400 hover:text-gray-600 rounded transition-colors"
+    private val tabNavCss           = "flex border-b border-gray-200 bg-white px-4 flex-shrink-0"
+    private val tabContentCss       = "flex-1 overflow-y-auto"
+    private val dialogFooterCss     = "flex justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 flex-shrink-0"
+    private val cancelBtnCss        = "flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-200 transition-colors"
+    private val primaryBtnCss       = "flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-colors"
+    private val tabActiveCss        = "cursor-pointer select-none px-4 py-3 text-sm font-medium text-blue-600 border-b-2 border-blue-600 -mb-px bg-white whitespace-nowrap"
+    private val tabInactiveCss      = "cursor-pointer select-none px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 whitespace-nowrap"
+    private val headerMatchCss      = "grid grid-cols-2 gap-4 p-4 bg-blue-50 rounded-lg border border-blue-200"
+    private val checkboxCss         = "w-4 h-4 rounded border-gray-300 text-blue-600"
+    private val targetUrlInputCss   = "flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+    private val targetWeightInputCss = "w-20 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+    private val targetAddBtnCss     = "flex items-center gap-2 px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md text-sm hover:bg-gray-200 transition-colors"
+    private val targetRemoveBtnCss  = "mb-0.5 p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors self-end"
+    private val policySectionCss    = "bg-gray-50 rounded-lg p-4 border border-gray-200"
+    private val policyNumInputCss   = "border border-gray-300 rounded px-2 py-1.5 text-xs w-full"
+    private val cacheSelectCss      = "border border-gray-300 rounded px-2 py-1.5 text-xs w-full bg-white"
+    private val auditSelectCss      = "border border-gray-300 rounded px-2 py-1.5 text-sm w-full bg-white"
+    private val hdrSectionCss       = "bg-gray-50 rounded-lg p-4 border border-gray-200"
+    private val hdrAddBtnCss        = "p-1 rounded text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+    private val hdrInputCss         = "flex-1 border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+    private val hdrRemoveBtnCss     = "p-1 text-red-400 hover:text-red-600 rounded transition-colors flex-shrink-0"
+    private val chipInputCss        = "w-full border border-gray-300 rounded px-3 py-1.5 text-sm mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    private val chipAddBtnCss       = "px-3 py-1.5 bg-gray-200 text-gray-700 rounded text-sm hover:bg-gray-300 transition-colors"
+    private val chipCss             = "inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-medium"
+    private val chipDeleteCss       = "cursor-pointer font-bold hover:text-blue-900"
+    private val subheadingCss       = "text-sm font-semibold text-gray-700"
+    private val flexColCss           = "flex flex-col"
+    private val fieldLabelSmallCss   = "text-xs font-medium text-gray-600 mb-1"
+    private val policyHeaderCss      = "flex items-center gap-2 mb-3"
+    private val twoColGridCss        = "grid grid-cols-2 gap-4"
+    private val listContainerCss     = "space-y-2"
+    private val tabPanelCss          = "p-6 space-y-4"
+    private val dialogTitleCss       = "text-lg font-semibold text-gray-800"
+    private val enabledRowCss        = "flex items-center gap-2 mt-2"
+    private val inlineCheckLabelCss  = "text-sm font-medium text-gray-700"
+    private val targetTabPanelCss    = "p-6"
+    private val sectionHeaderCss     = "flex items-center justify-between mb-4"
+    private val hdrSectionHeaderCss  = "flex items-center justify-between mb-3"
+    private val flexOneColCss        = "flex-1 flex flex-col"
+    private val threeColGridCss      = "grid grid-cols-3 gap-2"
+    private val twoColSmallGridCss   = "grid grid-cols-2 gap-2"
+    private val oneColGridCss        = "grid grid-cols-1 gap-4"
+    private val chipSectionTitleCss  = "text-sm font-semibold text-gray-700 block mb-2"
+    private val chipInputRowCss      = "flex gap-2 items-end"
+    private val chipsWrapCss         = "flex flex-wrap gap-1 mt-2"
 
     init {
         addCssClass("fixed")
@@ -149,7 +196,7 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     // ── Dialog structure ───────────────────────────────────────────────────
 
     private fun buildDialog() {
-        div(className = "bg-white rounded-xl shadow-2xl w-full max-w-4xl mx-4 max-h-[90vh] flex flex-col overflow-hidden") {
+        div(className = dialogWrapperCss) {
             buildDialogHeader(this)
             buildTabNav(this)
             buildTabContent(this)
@@ -158,16 +205,16 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     }
 
     private fun buildDialogHeader(container: Div) {
-        container.div(className = "flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50 flex-shrink-0") {
-            dialogTitle = span("Route", className = "text-lg font-semibold text-gray-800")
-            button("", icon = "fas fa-times", className = "p-1.5 text-gray-400 hover:text-gray-600 rounded transition-colors") {
+        container.div(className = dialogHeaderCss) {
+            dialogTitle = span("Route", className = dialogTitleCss)
+            button("", icon = "fas fa-times", className = closeBtnCss) {
                 onClick { close() }
             }
         }
     }
 
     private fun buildTabNav(container: Div) {
-        container.div(className = "flex border-b border-gray-200 bg-white px-4 flex-shrink-0") {
+        container.div(className = tabNavCss) {
             listOf("Basic", "Targets", "Policies", "Headers").forEachIndexed { index, title ->
                 val btn = div(title, className = tabBtnCss(index == 0))
                 btn.onClick { setActiveTab(index) }
@@ -176,11 +223,7 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
         }
     }
 
-    private fun tabBtnCss(active: Boolean): String =
-        if (active)
-            "cursor-pointer select-none px-4 py-3 text-sm font-medium text-blue-600 border-b-2 border-blue-600 -mb-px bg-white whitespace-nowrap"
-        else
-            "cursor-pointer select-none px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 whitespace-nowrap"
+    private fun tabBtnCss(active: Boolean): String = if (active) tabActiveCss else tabInactiveCss
 
     private fun setActiveTab(index: Int) {
         activeTab = index
@@ -191,7 +234,7 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     }
 
     private fun buildTabContent(container: Div) {
-        container.div(className = "flex-1 overflow-y-auto") {
+        container.div(className = tabContentCss) {
             val basicTab = buildBasicTab()
             val targetsTab = buildTargetsTab()
             val policiesTab = buildPoliciesTab()
@@ -210,11 +253,11 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     }
 
     private fun buildDialogFooter(container: Div) {
-        container.div(className = "flex justify-end gap-3 px-6 py-4 border-t border-gray-200 bg-gray-50 flex-shrink-0") {
-            button("Cancel", icon = "fas fa-times", className = "flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-200 transition-colors") {
+        container.div(className = dialogFooterCss) {
+            button("Cancel", icon = "fas fa-times", className = cancelBtnCss) {
                 onClick { close() }
             }
-            saveBtn = button("Save", icon = "fas fa-check", className = "flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-colors") {
+            saveBtn = button("Save", icon = "fas fa-check", className = primaryBtnCss) {
                 onClickLaunch { save() }
             }
         }
@@ -223,33 +266,24 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     // ── Tab 1: Basic ───────────────────────────────────────────────────────
 
     private fun buildBasicTab(): SimplePanel {
-        val panel = SimplePanel("p-6 space-y-4")
+        val panel = SimplePanel(tabPanelCss)
 
-        panel.div(className = "grid grid-cols-2 gap-4") {
+        panel.div(className = twoColGridCss) {
             formField("Name *") {
-                nameInput = textInput(className = inputCss) {
-                    placeholder = "users-service"
-                }
+                nameInput = textInput(className = inputCss) { placeholder = "users-service" }
             }
             formField("Path Pattern *") {
-                pathPatternInput = textInput(className = inputCss) {
-                    placeholder = "/api/users"
-                }
+                pathPatternInput = textInput(className = inputCss) { placeholder = "/api/users" }
             }
             formField("Routing Type") {
                 routingTypeSelect = selectInput(
                     options = listOf(
-                        "PATH" to "PATH",
-                        "REGEX" to "REGEX",
-                        "HEADER" to "HEADER",
-                        "TRAFFIC_SPLIT" to "TRAFFIC SPLIT"
+                        "PATH" to "PATH", "REGEX" to "REGEX",
+                        "HEADER" to "HEADER", "TRAFFIC_SPLIT" to "TRAFFIC SPLIT"
                     ),
-                    value = "PATH",
-                    className = inputCss
+                    value = "PATH", className = inputCss
                 ) {
-                    onChange {
-                        headerMatchSection.visible = (this.value == "HEADER")
-                    }
+                    onChange { headerMatchSection.visible = (this.value == "HEADER") }
                 }
             }
             formField("Load Balancer") {
@@ -259,44 +293,37 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
                         "WEIGHTED" to "Weighted",
                         "RANDOM" to "Random"
                     ),
-                    value = "ROUND_ROBIN",
-                    className = inputCss
+                    value = "ROUND_ROBIN", className = inputCss
                 )
             }
             formField("Strip Prefix") {
-                stripPrefixInput = textInput(className = inputCss) {
-                    placeholder = "/api/v1"
-                }
+                stripPrefixInput = textInput(className = inputCss) { placeholder = "/api/v1" }
             }
             formField("Timeout (ms)") {
                 timeoutInput = numericInput(value = 5000, min = 100, max = 300000, decimals = 0, className = inputCss)
             }
         }
 
-        headerMatchSection = panel.div(className = "grid grid-cols-2 gap-4 p-4 bg-blue-50 rounded-lg border border-blue-200") {
+        headerMatchSection = panel.div(className = headerMatchCss) {
             formField("Header Match Name") {
-                headerMatchNameInput = textInput(className = inputCss) {
-                    placeholder = "X-Tenant-Id"
-                }
+                headerMatchNameInput = textInput(className = inputCss) { placeholder = "X-Tenant-Id" }
             }
             formField("Header Match Value") {
-                headerMatchValueInput = textInput(className = inputCss) {
-                    placeholder = "tenantA"
-                }
+                headerMatchValueInput = textInput(className = inputCss) { placeholder = "tenantA" }
             }
             visible = false
         }
 
-        panel.div(className = "flex items-center gap-2 mt-2") {
-            enabledCheck = checkBoxInput(value = true, className = "w-4 h-4 rounded border-gray-300 text-blue-600")
-            span("Route Enabled", className = "text-sm font-medium text-gray-700")
+        panel.div(className = enabledRowCss) {
+            enabledCheck = checkBoxInput(value = true, className = checkboxCss)
+            span("Route Enabled", className = inlineCheckLabelCss)
         }
 
         return panel
     }
 
     private fun Div.formField(label: String, content: Div.() -> Unit) {
-        div(className = "flex flex-col") {
+        div(className = flexColCss) {
             span(label, className = labelCss)
             content()
         }
@@ -305,22 +332,22 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     // ── Tab 2: Targets ─────────────────────────────────────────────────────
 
     private fun buildTargetsTab(): SimplePanel {
-        val panel = SimplePanel("p-6")
-        panel.div(className = "flex items-center justify-between mb-4") {
-            span("Target Servers", className = "text-sm font-semibold text-gray-700")
-            button("Add Target", icon = "fas fa-plus", className = "flex items-center gap-2 px-3 py-1.5 bg-gray-100 text-gray-700 rounded-md text-sm hover:bg-gray-200 transition-colors") {
+        val panel = SimplePanel(targetTabPanelCss)
+        panel.div(className = sectionHeaderCss) {
+            span("Target Servers", className = subheadingCss)
+            button("Add Target", icon = "fas fa-plus", className = targetAddBtnCss) {
                 onClick { addTargetRow("", 1) }
             }
         }
-        targetsContainer = panel.div(className = "space-y-2")
+        targetsContainer = panel.div(className = listContainerCss)
         return panel
     }
 
     private fun addTargetRow(url: String, weight: Int) {
-        val urlField = TextInput(value = url, className = "flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500")
+        val urlField = TextInput(value = url, className = targetUrlInputCss)
         urlField.placeholder = "http://backend:8080"
 
-        val weightField = NumericInput(value = weight.toDouble(), min = 1, max = 100, decimals = 0, className = "w-20 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500")
+        val weightField = NumericInput(value = weight.toDouble(), min = 1, max = 100, decimals = 0, className = targetWeightInputCss)
 
         val row = TargetRow(urlField, weightField, Div())
 
@@ -334,15 +361,15 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
         wrapperDiv.addCssClass("border")
         wrapperDiv.addCssClass("border-gray-200")
 
-        wrapperDiv.div(className = "flex-1 flex flex-col") {
-            span("URL", className = "text-xs font-medium text-gray-600 mb-1")
+        wrapperDiv.div(className = flexOneColCss) {
+            span("URL", className = fieldLabelSmallCss)
             add(urlField)
         }
-        wrapperDiv.div(className = "flex flex-col") {
-            span("Weight", className = "text-xs font-medium text-gray-600 mb-1")
+        wrapperDiv.div(className = flexColCss) {
+            span("Weight", className = fieldLabelSmallCss)
             add(weightField)
         }
-        wrapperDiv.button("", icon = "fas fa-times", className = "mb-0.5 p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors self-end") {
+        wrapperDiv.button("", icon = "fas fa-times", className = targetRemoveBtnCss) {
             onClick {
                 targetRows.remove(row)
                 targetsContainer.remove(wrapperDiv)
@@ -356,20 +383,20 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     // ── Tab 3: Policies ────────────────────────────────────────────────────
 
     private fun buildPoliciesTab(): SimplePanel {
-        val panel = SimplePanel("p-6 space-y-4")
+        val panel = SimplePanel(tabPanelCss)
 
-        val row1 = panel.div(className = "grid grid-cols-2 gap-4")
-        val row2 = panel.div(className = "grid grid-cols-2 gap-4")
+        val row1 = panel.div(className = twoColGridCss)
+        val row2 = panel.div(className = twoColGridCss)
 
         // Rate Limit
-        row1.div(className = "bg-gray-50 rounded-lg p-4 border border-gray-200") {
-            div(className = "flex items-center gap-2 mb-3") {
-                rlEnabledCheck = checkBoxInput(value = false, className = "w-4 h-4 rounded border-gray-300 text-blue-600") {
+        row1.div(className = policySectionCss) {
+            div(className = policyHeaderCss) {
+                rlEnabledCheck = checkBoxInput(value = false, className = checkboxCss) {
                     onChange { rlFieldsDiv.visible = this.value }
                 }
-                span("Rate Limit", className = "text-sm font-semibold text-gray-700")
+                span("Rate Limit", className = subheadingCss)
             }
-            rlFieldsDiv = div(className = "grid grid-cols-3 gap-2") {
+            rlFieldsDiv = div(className = threeColGridCss) {
                 policyNumField("Req/s", 1, 100000, 100) { rlRps = it }
                 policyNumField("Burst", 0, 100000, 20) { rlBurst = it }
                 policyNumField("Timeout ms", 0, 300000, 0) { rlTimeout = it }
@@ -378,14 +405,14 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
         }
 
         // Circuit Breaker
-        row1.div(className = "bg-gray-50 rounded-lg p-4 border border-gray-200") {
-            div(className = "flex items-center gap-2 mb-3") {
-                cbEnabledCheck = checkBoxInput(value = false, className = "w-4 h-4 rounded border-gray-300 text-blue-600") {
+        row1.div(className = policySectionCss) {
+            div(className = policyHeaderCss) {
+                cbEnabledCheck = checkBoxInput(value = false, className = checkboxCss) {
                     onChange { cbFieldsDiv.visible = this.value }
                 }
-                span("Circuit Breaker", className = "text-sm font-semibold text-gray-700")
+                span("Circuit Breaker", className = subheadingCss)
             }
-            cbFieldsDiv = div(className = "grid grid-cols-3 gap-2") {
+            cbFieldsDiv = div(className = threeColGridCss) {
                 policyNumField("Failure %", 1, 100, 50) { cbFailure = it }
                 policyNumField("Wait (s)", 1, 3600, 60) { cbWait = it }
                 policyNumField("Window", 1, 100, 10) { cbWindow = it }
@@ -394,21 +421,21 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
         }
 
         // Cache
-        row2.div(className = "bg-gray-50 rounded-lg p-4 border border-gray-200") {
-            div(className = "flex items-center gap-2 mb-3") {
-                cacheEnabledCheck = checkBoxInput(value = false, className = "w-4 h-4 rounded border-gray-300 text-blue-600") {
+        row2.div(className = policySectionCss) {
+            div(className = policyHeaderCss) {
+                cacheEnabledCheck = checkBoxInput(value = false, className = checkboxCss) {
                     onChange { cacheFieldsDiv.visible = this.value }
                 }
-                span("Cache", className = "text-sm font-semibold text-gray-700")
+                span("Cache", className = subheadingCss)
             }
-            cacheFieldsDiv = div(className = "grid grid-cols-2 gap-2") {
+            cacheFieldsDiv = div(className = twoColSmallGridCss) {
                 policyNumField("TTL (s)", 1, 86400, 300) { cacheTtl = it }
-                div(className = "flex flex-col") {
-                    span("Key Strategy", className = "text-xs font-medium text-gray-600 mb-1")
+                div(className = flexColCss) {
+                    span("Key Strategy", className = fieldLabelSmallCss)
                     cacheKeySelect = selectInput(
                         options = listOf("METHOD_PATH" to "Method+Path", "METHOD_PATH_QUERY" to "Method+Path+Query"),
                         value = "METHOD_PATH_QUERY",
-                        className = "border border-gray-300 rounded px-2 py-1.5 text-xs w-full bg-white"
+                        className = cacheSelectCss
                     )
                 }
                 visible = false
@@ -416,19 +443,19 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
         }
 
         // Audit
-        row2.div(className = "bg-gray-50 rounded-lg p-4 border border-gray-200") {
-            div(className = "flex items-center gap-2 mb-3") {
-                auditEnabledCheck = checkBoxInput(value = false, className = "w-4 h-4 rounded border-gray-300 text-blue-600") {
+        row2.div(className = policySectionCss) {
+            div(className = policyHeaderCss) {
+                auditEnabledCheck = checkBoxInput(value = false, className = checkboxCss) {
                     onChange { auditFieldsDiv.visible = this.value }
                 }
-                span("Audit", className = "text-sm font-semibold text-gray-700")
+                span("Audit", className = subheadingCss)
             }
-            auditFieldsDiv = div(className = "flex flex-col") {
-                span("Audit Store", className = "text-xs font-medium text-gray-600 mb-1")
+            auditFieldsDiv = div(className = flexColCss) {
+                span("Audit Store", className = fieldLabelSmallCss)
                 auditStoreSelect = selectInput(
                     options = listOf("database" to "Database", "file" to "File"),
                     value = "database",
-                    className = "border border-gray-300 rounded px-2 py-1.5 text-sm w-full bg-white"
+                    className = auditSelectCss
                 )
                 visible = false
             }
@@ -438,11 +465,11 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     }
 
     private fun Div.policyNumField(label: String, min: Int, max: Int, default: Int, setter: (NumericInput) -> Unit) {
-        div(className = "flex flex-col") {
-            span(label, className = "text-xs font-medium text-gray-600 mb-1")
+        div(className = flexColCss) {
+            span(label, className = fieldLabelSmallCss)
             val input = numericInput(
                 value = default.toDouble(), min = min, max = max, decimals = 0,
-                className = "border border-gray-300 rounded px-2 py-1.5 text-xs w-full"
+                className = policyNumInputCss
             )
             setter(input)
         }
@@ -451,30 +478,30 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     // ── Tab 4: Headers ─────────────────────────────────────────────────────
 
     private fun buildHeadersTab(): SimplePanel {
-        val panel = SimplePanel("p-6 space-y-4")
+        val panel = SimplePanel(tabPanelCss)
 
-        panel.div(className = "grid grid-cols-2 gap-4") {
-            div(className = "bg-gray-50 rounded-lg p-4 border border-gray-200") {
-                div(className = "flex items-center justify-between mb-3") {
-                    span("Add Request Headers", className = "text-sm font-semibold text-gray-700")
-                    button("", icon = "fas fa-plus", className = "p-1 rounded text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-colors") {
+        panel.div(className = twoColGridCss) {
+            div(className = hdrSectionCss) {
+                div(className = hdrSectionHeaderCss) {
+                    span("Add Request Headers", className = subheadingCss)
+                    button("", icon = "fas fa-plus", className = hdrAddBtnCss) {
                         onClick { addHeaderEntry(reqHdrContainer, reqHdrEntries, "", "") }
                     }
                 }
-                reqHdrContainer = div(className = "space-y-2")
+                reqHdrContainer = div(className = listContainerCss)
             }
-            div(className = "bg-gray-50 rounded-lg p-4 border border-gray-200") {
-                div(className = "flex items-center justify-between mb-3") {
-                    span("Add Response Headers", className = "text-sm font-semibold text-gray-700")
-                    button("", icon = "fas fa-plus", className = "p-1 rounded text-gray-500 hover:text-blue-600 hover:bg-blue-50 transition-colors") {
+            div(className = hdrSectionCss) {
+                div(className = hdrSectionHeaderCss) {
+                    span("Add Response Headers", className = subheadingCss)
+                    button("", icon = "fas fa-plus", className = hdrAddBtnCss) {
                         onClick { addHeaderEntry(respHdrContainer, respHdrEntries, "", "") }
                     }
                 }
-                respHdrContainer = div(className = "space-y-2")
+                respHdrContainer = div(className = listContainerCss)
             }
         }
 
-        panel.div(className = "grid grid-cols-2 gap-4") {
+        panel.div(className = twoColGridCss) {
             chipSection("Exclude Request Headers", "Cookie") { input, chips, list ->
                 newExclReqInput = input; excludeReqChips = chips; excludeReqList.clear()
                 excludeReqList.addAll(list)
@@ -484,7 +511,7 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
                 excludeRespList.addAll(list)
             }
         }
-        panel.div(className = "grid grid-cols-1 gap-4") {
+        panel.div(className = oneColGridCss) {
             chipSection("Auth Forward Headers", "Authorization") { input, chips, list ->
                 newAuthFwdInput = input; authFwdChips = chips; authFwdList.clear()
                 authFwdList.addAll(list)
@@ -500,10 +527,10 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
         callback: (TextInput, Div, List<String>) -> Unit
     ) {
         val backingList = mutableListOf<String>()
-        div(className = "bg-gray-50 rounded-lg p-4 border border-gray-200") {
-            span(title, className = "text-sm font-semibold text-gray-700 block mb-2")
+        div(className = hdrSectionCss) {
+            span(title, className = chipSectionTitleCss)
             var chipsDivRef: Div? = null
-            val inputRef = textInput(className = "w-full border border-gray-300 rounded px-3 py-1.5 text-sm mb-2 focus:outline-none focus:ring-2 focus:ring-blue-500")
+            val inputRef = textInput(className = chipInputCss)
             inputRef.placeholder = placeholderText
 
             val addChipFn = {
@@ -515,20 +542,20 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
                 }
             }
             inputRef.onInput { if ((this.value ?: "").endsWith("\n")) addChipFn() }
-            div(className = "flex gap-2 items-end") {
-                button("Add", className = "px-3 py-1.5 bg-gray-200 text-gray-700 rounded text-sm hover:bg-gray-300 transition-colors") {
+            div(className = chipInputRowCss) {
+                button("Add", className = chipAddBtnCss) {
                     onClick { addChipFn() }
                 }
             }
-            chipsDivRef = div(className = "flex flex-wrap gap-1 mt-2")
+            chipsDivRef = div(className = chipsWrapCss)
             callback(inputRef, chipsDivRef!!, backingList)
         }
     }
 
     private fun addHeaderEntry(container: Div, list: MutableList<HdrEntry>, key: String, value: String) {
-        val keyIn = TextInput(value = key, className = "flex-1 border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500")
+        val keyIn = TextInput(value = key, className = hdrInputCss)
         keyIn.placeholder = "X-Header-Name"
-        val valIn = TextInput(value = value, className = "flex-1 border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500")
+        val valIn = TextInput(value = value, className = hdrInputCss)
         valIn.placeholder = "header-value"
 
         val entry = HdrEntry(keyIn, valIn, Div())
@@ -538,7 +565,7 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
 
         entry.wrapper.add(keyIn)
         entry.wrapper.add(valIn)
-        entry.wrapper.button("", icon = "fas fa-times", className = "p-1 text-red-400 hover:text-red-600 rounded transition-colors flex-shrink-0") {
+        entry.wrapper.button("", icon = "fas fa-times", className = hdrRemoveBtnCss) {
             onClick {
                 list.remove(entry)
                 container.remove(entry.wrapper)
@@ -551,9 +578,9 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     private fun renderChips(chipsDiv: Div, backingList: MutableList<String>) {
         chipsDiv.removeAll()
         backingList.toList().forEachIndexed { idx, value ->
-            chipsDiv.span(className = "inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-medium") {
+            chipsDiv.span(className = chipCss) {
                 span(value)
-                span("×", className = "cursor-pointer font-bold hover:text-blue-900") {
+                span("×", className = chipDeleteCss) {
                     onClick {
                         backingList.removeAt(idx)
                         renderChips(chipsDiv, backingList)
@@ -707,4 +734,3 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
         }
     }
 }
-

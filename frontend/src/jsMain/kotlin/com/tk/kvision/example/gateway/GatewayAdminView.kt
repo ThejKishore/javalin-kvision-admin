@@ -33,6 +33,44 @@ class GatewayAdminView : SimplePanel() {
     // ── In-memory route store ─────────────────────────────────────────────
     private var allRoutes: List<GatewayRoute> = emptyList()
 
+    object GatewayAdminStyle {
+        // ── CSS constants ──────────────────────────────────────────────────────
+        const val statsBarCss = "grid grid-cols-4 gap-4 p-4 bg-white border-b border-gray-200 flex-shrink-0"
+        const val statCardCss = "bg-gray-50 rounded-lg p-4 border border-gray-200 flex flex-col gap-1"
+        const val statValueCss = "text-3xl font-bold text-gray-800"
+        const val statLabelCss = "text-xs font-medium text-gray-500 uppercase tracking-wider"
+        const val toolbarCss = "flex items-center gap-3 px-4 py-3 bg-white border-b border-gray-200 flex-shrink-0"
+        const val primaryBtnCss =
+            "flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-colors"
+        const val secondaryBtnCss =
+            "flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-200 transition-colors"
+        const val routeCountCss = "ml-auto text-sm text-gray-500"
+        const val searchBarCss = "px-4 py-3 bg-white border-b border-gray-200 flex-shrink-0"
+        const val searchInputCss =
+            "w-80 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        const val tableContainerCss = "flex-1 overflow-auto"
+        const val theadCss = "bg-gray-50 sticky top-0 z-10"
+        const val thBaseCss =
+            "px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider border-b border-gray-200"
+        const val rowCss = "border-b border-gray-100 hover:bg-blue-50 transition-colors"
+        const val cellNameCss = "px-4 py-3 text-sm font-medium text-gray-800 whitespace-nowrap"
+        const val cellCss = "px-4 py-3"
+        const val pathBadgeCss = "font-mono text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded whitespace-nowrap"
+        const val metaCellCss = "px-4 py-3 text-sm text-gray-600"
+        const val metaNowrapCss = "px-4 py-3 text-sm text-gray-600 whitespace-nowrap"
+        const val grayNowrapCss = "px-4 py-3 text-sm text-gray-500 whitespace-nowrap"
+        const val actionsCellCss = "px-4 py-3 whitespace-nowrap"
+        const val editBtnCss = "p-1.5 rounded text-gray-400 hover:text-blue-600 hover:bg-blue-100 transition-colors"
+        const val toggleBtnCss =
+            "p-1.5 rounded text-gray-400 hover:text-yellow-600 hover:bg-yellow-100 transition-colors"
+        const val deleteBtnCss = "p-1.5 rounded text-gray-400 hover:text-red-600 hover:bg-red-100 transition-colors"
+        const val emptyTdCss = "px-4 py-10 text-center text-gray-400"
+        const val actionBtnGroupCss = "flex items-center gap-1"
+        const val typeBadgeBaseCss = "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
+        const val statusBadgeBaseCss = "inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold"
+        const val tableWidthCss = "min-w-full bg-white"
+    }
+
     init {
         addCssClass("flex")
         addCssClass("flex-col")
@@ -53,19 +91,19 @@ class GatewayAdminView : SimplePanel() {
     // ── Stats bar ──────────────────────────────────────────────────────────
 
     private fun buildStatsBar() {
-        div(className = "grid grid-cols-4 gap-4 p-4 bg-white border-b border-gray-200 flex-shrink-0") {
-            totalValue = statCard("Total Routes")
-            activeValue = statCard("Active")
+        div(className = GatewayAdminStyle.statsBarCss) {
+            totalValue    = statCard("Total Routes")
+            activeValue   = statCard("Active")
             disabledValue = statCard("Disabled")
-            healthValue = statCard("Health")
+            healthValue   = statCard("Health")
         }
     }
 
     private fun Div.statCard(label: String): Span {
-        val valueSpan = Span("—", className = "text-3xl font-bold text-gray-800")
-        div(className = "bg-gray-50 rounded-lg p-4 border border-gray-200 flex flex-col gap-1") {
+        val valueSpan = Span("—", className = GatewayAdminStyle.statValueCss)
+        div(className = GatewayAdminStyle.statCardCss) {
             add(valueSpan)
-            span(label, className = "text-xs font-medium text-gray-500 uppercase tracking-wider")
+            span(label, className = GatewayAdminStyle.statLabelCss)
         }
         return valueSpan
     }
@@ -85,39 +123,27 @@ class GatewayAdminView : SimplePanel() {
     // ── Toolbar ────────────────────────────────────────────────────────────
 
     private fun buildToolbar() {
-        div(className = "flex items-center gap-3 px-4 py-3 bg-white border-b border-gray-200 flex-shrink-0") {
-            button(
-                "New Route",
-                icon = "fas fa-plus",
-                className = "flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-colors"
-            ) {
+        div(className = GatewayAdminStyle.toolbarCss) {
+            button("New Route", icon = "fas fa-plus", className = GatewayAdminStyle.primaryBtnCss) {
                 onClick { routeFormModal.openCreate() }
             }
-            button(
-                "Reload Gateway",
-                icon = "fas fa-sync",
-                className = "flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-200 transition-colors"
-            ) {
+            button("Reload Gateway", icon = "fas fa-sync", className = GatewayAdminStyle.secondaryBtnCss) {
                 onClickLaunch { reloadGateway() }
             }
-            button(
-                "Audit Logs",
-                icon = "fas fa-list",
-                className = "flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-200 transition-colors"
-            ) {
+            button("Audit Logs", icon = "fas fa-list", className = GatewayAdminStyle.secondaryBtnCss) {
                 onClick { auditLogsModal.openAndLoad() }
             }
-            routeCountLabel = span("", className = "ml-auto text-sm text-gray-500")
+            routeCountLabel = span("", className = GatewayAdminStyle.routeCountCss)
         }
     }
 
     // ── Search bar ─────────────────────────────────────────────────────────
 
     private fun buildSearchBar() {
-        div(className = "px-4 py-3 bg-white border-b border-gray-200 flex-shrink-0") {
+        div(className = GatewayAdminStyle.searchBarCss) {
             searchInput = textInput(
                 value = "",
-                className = "w-80 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className = GatewayAdminStyle.searchInputCss
             ) {
                 placeholder = "Search routes by name, path, or type…"
                 onInput { applyFilter(value ?: "") }
@@ -142,24 +168,21 @@ class GatewayAdminView : SimplePanel() {
     // ── Routes table ───────────────────────────────────────────────────────
 
     private fun buildRoutesTable() {
-        div(className = "flex-1 overflow-auto") {
-            table(className = "min-w-full bg-white") {
-                thead(className = "bg-gray-50 sticky top-0 z-10") {
+        div(className = GatewayAdminStyle.tableContainerCss) {
+            table(className = GatewayAdminStyle.tableWidthCss) {
+                thead(className = GatewayAdminStyle.theadCss) {
                     tr {
                         listOf(
-                            "Name" to "w-40",
+                            "Name"         to "w-40",
                             "Path Pattern" to "w-48",
-                            "Type" to "w-28",
-                            "Targets" to "",
-                            "LB" to "w-16",
-                            "Status" to "w-24",
-                            "Timeout" to "w-24",
-                            "Actions" to "w-32"
+                            "Type"         to "w-28",
+                            "Targets"      to "",
+                            "LB"           to "w-16",
+                            "Status"       to "w-24",
+                            "Timeout"      to "w-24",
+                            "Actions"      to "w-32"
                         ).forEach { (header, width) ->
-                            th(
-                                header,
-                                className = "px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider border-b border-gray-200 $width"
-                            )
+                            th(header, className = "$GatewayAdminStyle.thBaseCss $width".trimEnd())
                         }
                     }
                 }
@@ -172,7 +195,7 @@ class GatewayAdminView : SimplePanel() {
         routesTbody.removeAll()
         if (routes.isEmpty()) {
             val row = Tr().apply {
-                td(className = "px-4 py-10 text-center text-gray-400") {
+                td(className = GatewayAdminStyle.emptyTdCss) {
                     setAttribute("colspan", "8")
                     span("No routes found. Click \"New Route\" to add one.")
                 }
@@ -186,17 +209,17 @@ class GatewayAdminView : SimplePanel() {
     }
 
     private fun buildRouteRow(route: GatewayRoute): Tr {
-        return Tr("border-b border-gray-100 hover:bg-blue-50 transition-colors").apply {
-            td(className = "px-4 py-3 text-sm font-medium text-gray-800 whitespace-nowrap") {
+        return Tr(GatewayAdminStyle.rowCss).apply {
+            td(className = GatewayAdminStyle.cellNameCss) {
                 span(route.name.ifEmpty { "—" })
             }
-            td(className = "px-4 py-3") {
+            td(className = GatewayAdminStyle.cellCss) {
                 span(
                     route.pathPattern.ifEmpty { "—" },
-                    className = "font-mono text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded whitespace-nowrap"
+                    className = GatewayAdminStyle.pathBadgeCss
                 )
             }
-            td(className = "px-4 py-3") {
+            td(className = GatewayAdminStyle.cellCss) {
                 val (badgeBg, badgeText) = when (route.routingType) {
                     "PATH"          -> "bg-gray-100 text-gray-700"
                     "REGEX"         -> "bg-yellow-100 text-yellow-700"
@@ -206,48 +229,36 @@ class GatewayAdminView : SimplePanel() {
                 }.let { it.split(" ")[0] to it.split(" ")[1] }
                 span(
                     route.routingType.ifEmpty { "—" },
-                    className = "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium $badgeBg $badgeText"
+                    className = "$GatewayAdminStyle.typeBadgeBaseCss $badgeBg $badgeText"
                 )
             }
-            td(className = "px-4 py-3 text-sm text-gray-600") {
+            td(className = GatewayAdminStyle.metaCellCss) {
                 span(formatTargets(route.targets))
             }
-            td(className = "px-4 py-3 text-sm text-gray-500 whitespace-nowrap") {
+            td(className = GatewayAdminStyle.grayNowrapCss) {
                 span(shortLb(route.loadBalancerType))
             }
-            td(className = "px-4 py-3") {
+            td(className = GatewayAdminStyle.cellCss) {
                 val (bg, txt, label) = if (route.enabled)
                     Triple("bg-green-100", "text-green-700", "ACTIVE")
                 else
                     Triple("bg-red-100", "text-red-700", "DISABLED")
-                span(label, className = "inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold $bg $txt")
+                span(label, className = "$GatewayAdminStyle.statusBadgeBaseCss $bg $txt")
             }
-            td(className = "px-4 py-3 text-sm text-gray-600 whitespace-nowrap") {
+            td(className = GatewayAdminStyle.metaNowrapCss) {
                 span("${if (route.timeoutMs > 0) route.timeoutMs else 5000} ms")
             }
-            td(className = "px-4 py-3 whitespace-nowrap") {
-                div(className = "flex items-center gap-1") {
-                    button(
-                        "",
-                        icon = "fas fa-pen",
-                        className = "p-1.5 rounded text-gray-400 hover:text-blue-600 hover:bg-blue-100 transition-colors"
-                    ) {
+            td(className = GatewayAdminStyle.actionsCellCss) {
+                div(className = GatewayAdminStyle.actionBtnGroupCss) {
+                    button("", icon = "fas fa-pen", className = GatewayAdminStyle.editBtnCss) {
                         onClick { routeFormModal.openEdit(route) }
                     }
                     val (pauseIcon, _) =
                         if (route.enabled) ("fas fa-pause" to "Disable") else ("fas fa-play" to "Enable")
-                    button(
-                        "",
-                        icon = pauseIcon,
-                        className = "p-1.5 rounded text-gray-400 hover:text-yellow-600 hover:bg-yellow-100 transition-colors"
-                    ) {
+                    button("", icon = pauseIcon, className = GatewayAdminStyle.toggleBtnCss) {
                         onClickLaunch { toggleRoute(route) }
                     }
-                    button(
-                        "",
-                        icon = "fas fa-trash",
-                        className = "p-1.5 rounded text-gray-400 hover:text-red-600 hover:bg-red-100 transition-colors"
-                    ) {
+                    button("", icon = "fas fa-trash", className = GatewayAdminStyle.deleteBtnCss) {
                         onClickLaunch { confirmDelete(route) }
                     }
                 }
@@ -319,4 +330,3 @@ class GatewayAdminView : SimplePanel() {
         else          -> lb ?: "—"
     }
 }
-

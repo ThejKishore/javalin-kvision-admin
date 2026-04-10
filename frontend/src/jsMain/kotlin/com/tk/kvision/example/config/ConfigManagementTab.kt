@@ -17,13 +17,34 @@ import kotlinx.coroutines.launch
 
 class ConfigManagementTab : SimplePanel() {
 
-    private val inputCss = "w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
-    private val selectCss = "border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white min-w-[160px]"
-    private val labelCss = "block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wide"
-    private val cardCss = "bg-white rounded-lg shadow-sm border border-gray-200 p-4"
-    private val primaryBtn = "flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700 transition-colors"
-    private val secondaryBtn = "flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-200 transition-colors"
-    private val successBtn = "flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md text-sm font-medium hover:bg-green-700 transition-colors"
+    private val inputCss        = "w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+    private val selectCss       = "border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white min-w-[160px]"
+    private val labelCss        = "block text-xs font-semibold text-gray-600 mb-1 uppercase tracking-wide"
+    private val cardCss         = "bg-white rounded-lg shadow-sm border border-gray-200 p-4"
+    private val primaryBtn      = "flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-700 transition-colors"
+    private val secondaryBtn    = "flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-200 transition-colors"
+    private val successBtn      = "flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-md text-sm font-medium hover:bg-green-700 transition-colors"
+    private val syncBannerCss    = "bg-indigo-50 border border-indigo-200 rounded-lg px-4 py-3"
+    private val tableContainerCss = "bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto"
+    private val theadCss         = "bg-gray-50 border-b border-gray-200"
+    private val thCss            = "px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap"
+    private val actionRowCss     = "flex justify-end gap-3"
+    private val addCardTitleCss  = "block text-sm font-semibold text-gray-700 mb-3"
+    private val rowCss           = "border-b border-gray-100 hover:bg-gray-50"
+    private val cellCss          = "px-4 py-3"
+    private val keyBadgeCss      = "font-mono text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded whitespace-nowrap"
+    private val metaCellCss      = "px-4 py-3 text-xs text-gray-500 whitespace-nowrap"
+    private val deleteBtn        = "p-1.5 rounded text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+    private val emptyTdCss       = "px-4 py-10 text-center text-gray-400 text-sm"
+    private val selectorRowCss   = "flex items-end gap-3 flex-wrap"
+    private val flexEndCss       = "flex items-end"
+    private val flexFieldCss     = "flex-1 min-w-[200px]"
+    private val syncChipRowCss   = "flex flex-wrap gap-6"
+    private val syncChipItemCss  = "flex items-center gap-1.5"
+    private val syncLabelCss     = "text-xs text-indigo-600 font-medium"
+    private val syncValueCss     = "text-xs font-bold text-indigo-900"
+    private val inputCellCss     = "px-4 py-3 min-w-[200px]"
+    private val tableWidthCss    = "min-w-full"
 
     private lateinit var domainSel: SelectInput
     private lateinit var appSel: SelectInput
@@ -50,7 +71,7 @@ class ConfigManagementTab : SimplePanel() {
     private fun buildUI() {
         // ── Domain / App selector ──────────────────────────────────────────
         div(className = cardCss) {
-            div(className = "flex items-end gap-3 flex-wrap") {
+            div(className = selectorRowCss) {
                 div {
                     span("Domain", className = labelCss)
                     domainSel = selectInput(
@@ -58,11 +79,7 @@ class ConfigManagementTab : SimplePanel() {
                         value = "", className = selectCss
                     ) {
                         onInput {
-                            // Read directly from the DOM — KVision's stored `value` may still
-                            // hold the previous selection at this point in the event cycle.
                             val selectedDomain = getElement()?.asDynamic()?.value?.unsafeCast<String>() ?: ""
-                            // Sync KVision state immediately so any re-render triggered below
-                            // does NOT reset domainSel back to the placeholder.
                             value = selectedDomain
                             appSel.options = listOf("" to "— Loading… —")
                             appSel.value = ""
@@ -82,7 +99,7 @@ class ConfigManagementTab : SimplePanel() {
                         value = "", className = selectCss
                     )
                 }
-                div(className = "flex items-end") {
+                div(className = flexEndCss) {
                     button("Load Properties", icon = "fas fa-download", className = primaryBtn) {
                         onClickLaunch { loadProperties() }
                     }
@@ -91,16 +108,16 @@ class ConfigManagementTab : SimplePanel() {
         }
 
         // ── Sync info banner ───────────────────────────────────────────────
-        syncBanner = div(className = "bg-indigo-50 border border-indigo-200 rounded-lg px-4 py-3") {}
+        syncBanner = div(className = syncBannerCss) {}
         syncBanner.visible = false
 
         // ── Properties table ───────────────────────────────────────────────
-        div(className = "bg-white rounded-lg shadow-sm border border-gray-200 overflow-x-auto") {
-            table(className = "min-w-full") {
-                thead(className = "bg-gray-50 border-b border-gray-200") {
+        div(className = tableContainerCss) {
+            table(className = tableWidthCss) {
+                thead(className = theadCss) {
                     tr {
                         listOf("Property Key", "Value", "Updated By", "Updated At", "").forEach { h ->
-                            th(h, className = "px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap")
+                            th(h, className = thCss)
                         }
                     }
                 }
@@ -109,7 +126,7 @@ class ConfigManagementTab : SimplePanel() {
         }
 
         // ── Action buttons ─────────────────────────────────────────────────
-        actionRow = div(className = "flex justify-end gap-3") {
+        actionRow = div(className = actionRowCss) {
             button("Reset", icon = "fas fa-undo", className = secondaryBtn) { onClick { resetEdits() } }
             button("Publish Changes", icon = "fas fa-cloud-upload-alt", className = successBtn) { onClickLaunch { publishChanges() } }
         }
@@ -117,17 +134,17 @@ class ConfigManagementTab : SimplePanel() {
 
         // ── Add property card ──────────────────────────────────────────────
         addCard = div(className = cardCss) {
-            span("Add New Property", className = "block text-sm font-semibold text-gray-700 mb-3")
-            div(className = "flex items-end gap-3 flex-wrap") {
-                div(className = "flex-1 min-w-[200px]") {
+            span("Add New Property", className = addCardTitleCss)
+            div(className = selectorRowCss) {
+                div(className = flexFieldCss) {
                     span("Property Key", className = labelCss)
                     newKey = textInput(className = inputCss) { placeholder = "e.g. spring.datasource.url" }
                 }
-                div(className = "flex-1 min-w-[200px]") {
+                div(className = flexFieldCss) {
                     span("Property Value", className = labelCss)
                     newValue = textInput(className = inputCss) { placeholder = "Value" }
                 }
-                div(className = "flex items-end") {
+                div(className = flexEndCss) {
                     button("Add Property", icon = "fas fa-plus", className = primaryBtn) { onClickLaunch { addProperty() } }
                 }
             }
@@ -184,7 +201,7 @@ class ConfigManagementTab : SimplePanel() {
 
     private fun renderSyncBanner(s: ConfigSyncResponse) {
         syncBanner.removeAll()
-        syncBanner.div(className = "flex flex-wrap gap-6") {
+        syncBanner.div(className = syncChipRowCss) {
             syncChip("Version", s.versionNumber.toString())
             syncChip("Updated By", s.updatedBy.ifBlank { "—" })
             syncChip("Updated At", s.updatedTm?.let { formatTs(it) } ?: "—")
@@ -193,9 +210,9 @@ class ConfigManagementTab : SimplePanel() {
     }
 
     private fun Div.syncChip(label: String, value: String) {
-        div(className = "flex items-center gap-1.5") {
-            span("$label:", className = "text-xs text-indigo-600 font-medium")
-            span(value, className = "text-xs font-bold text-indigo-900")
+        div(className = syncChipItemCss) {
+            span("$label:", className = syncLabelCss)
+            span(value, className = syncValueCss)
         }
     }
 
@@ -207,20 +224,20 @@ class ConfigManagementTab : SimplePanel() {
 
     private fun buildRow(prop: AppConfigResponse): Tr {
         val key = prop.propertyKey
-        return Tr("border-b border-gray-100 hover:bg-gray-50").apply {
-            td(className = "px-4 py-3") {
-                span(key, className = "font-mono text-xs bg-gray-100 text-gray-800 px-2 py-1 rounded whitespace-nowrap")
+        return Tr(rowCss).apply {
+            td(className = cellCss) {
+                span(key, className = keyBadgeCss)
             }
-            td(className = "px-4 py-3 min-w-[200px]") {
+            td(className = inputCellCss) {
                 valInputs[key] = textInput(className = inputCss) {
                     value = edits[key] ?: prop.propertyValue
                     onInput { edits[key] = this.value ?: "" }
                 }
             }
-            td(className = "px-4 py-3 text-xs text-gray-500 whitespace-nowrap") { span(prop.updatedBy.ifBlank { "—" }) }
-            td(className = "px-4 py-3 text-xs text-gray-500 whitespace-nowrap") { span(prop.updatedTm?.let { formatTs(it) } ?: "—") }
-            td(className = "px-4 py-3") {
-                button("", icon = "fas fa-trash", className = "p-1.5 rounded text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors") {
+            td(className = metaCellCss) { span(prop.updatedBy.ifBlank { "—" }) }
+            td(className = metaCellCss) { span(prop.updatedTm?.let { formatTs(it) } ?: "—") }
+            td(className = cellCss) {
+                button("", icon = "fas fa-trash", className = deleteBtn) {
                     onClickLaunch { deleteProperty(key) }
                 }
             }
@@ -294,11 +311,10 @@ class ConfigManagementTab : SimplePanel() {
     // ── Helpers ────────────────────────────────────────────────────────────
 
     private fun emptyRow(colSpan: Int, message: String): Tr = Tr().apply {
-        td(className = "px-4 py-10 text-center text-gray-400 text-sm") {
+        td(className = emptyTdCss) {
             setAttribute("colspan", colSpan.toString()); span(message)
         }
     }
 
     private fun formatTs(ts: String): String = try { ts.replace("T", " ").split(".")[0] } catch (_: Exception) { ts }
 }
-
