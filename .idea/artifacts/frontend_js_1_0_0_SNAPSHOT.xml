@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="frontend-js-1.0.0-SNAPSHOT">
+    <output-path>$PROJECT_DIR$/frontend/build/libs</output-path>
+    <root id="archive" name="frontend-js-1.0.0-SNAPSHOT.jar">
+      <element id="module-output" name="admin-helper.frontend.jsMain" />
+    </root>
+  </artifact>
+</component>

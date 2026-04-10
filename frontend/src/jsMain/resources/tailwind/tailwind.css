@@ -1,0 +1,12 @@
+@config "./tailwind.config.js";
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Ensure dynamically-added classes are always generated */
+@source inline("bg-neutral-500 text-white font-bold inline-block rounded-full");
+@source inline("fixed inset-0 z-50 z-10 bg-black/50 max-h-[90vh] overflow-hidden overflow-y-auto overflow-auto flex-shrink-0 flex-1");
+@source inline("w-60 bg-gray-900 bg-gray-700 bg-gray-800 border-gray-700 text-gray-300 text-gray-400 text-gray-500 text-yellow-400");
+@source inline("bg-blue-600 hover:bg-blue-700 hover:bg-gray-700 hover:text-white transition-colors cursor-pointer select-none");
+@source inline("rounded-lg rounded-xl shadow-2xl max-w-4xl mx-4 p-6 space-y-4 border-b-2 border-blue-600 -mb-px whitespace-nowrap");
+@source inline("bg-indigo-50 bg-indigo-100 text-indigo-400 text-indigo-500 border-indigo-100 leading-relaxed");
+@source inline("h-full h-screen overflow-hidden flex-col items-center justify-center gap-6 max-w-sm");
