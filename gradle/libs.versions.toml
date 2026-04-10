@@ -3,7 +3,11 @@
 
 [versions]
 kotlin-gradle-plugin = "2.1.20"
+shadow = "9.4.1"
 
 [libraries]
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin-gradle-plugin" }
 javalin = { module = "io.javalin:javalin", version = "7.1.0" }
+
+[plugins]
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }

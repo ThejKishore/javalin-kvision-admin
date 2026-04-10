@@ -1,0 +1,22 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Target the final runtime stage (skips the builder layer in the output image)
+      target: runtime
+    image: admin-helper:latest
+    container_name: admin-helper
+    ports:
+      - "7070:7070"
+    environment:
+      # Override JVM options if needed, e.g. JAVA_OPTS=-Xmx512m
+      JAVA_OPTS: ""
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7070/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
