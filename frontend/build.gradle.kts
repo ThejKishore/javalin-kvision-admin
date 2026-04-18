@@ -145,3 +145,153 @@ tasks.named("jsBrowserProductionWebpack") {
     mustRunAfter("jsDevelopmentExecutableCompileSync")
 }
 
+// ---------------------------------------------------------------------------
+// Go HTTP Server Tasks
+// Copy static content to go_http_server/static for serving via Go server
+// ---------------------------------------------------------------------------
+
+/**
+ * Copies development webpack output to go_http_server/static directory
+ * for serving via the Go HTTP server.
+ *
+ * Run:  ./gradlew :frontend:copyDevStaticToGo
+ */
+val copyDevStaticToGo by tasks.registering(Copy::class) {
+    group = "build"
+    description = "Copies development webpack output to go_http_server/static"
+    dependsOn("jsBrowserDevelopmentWebpack")
+
+    // Single destination for all sources
+    into(rootProject.file("go_http_server/static"))
+
+    // Webpack bundles (main.bundle.js, vendor chunks, fonts, …)
+    from(layout.buildDirectory.dir("kotlin-webpack/js/developmentExecutable"))
+
+    // index.html from processed resources
+    from(layout.buildDirectory.dir("processedResources/js/main")) {
+        include("index.html")
+    }
+
+    doFirst { println("Copying development static files to go_http_server/static...") }
+    doLast  { println("Development static files copied successfully!") }
+}
+
+/**
+ * Copies production webpack output to go_http_server/static directory
+ * for serving via the Go HTTP server.
+ *
+ * Run:  ./gradlew :frontend:copyProdStaticToGo
+ */
+val copyProdStaticToGo by tasks.registering(Copy::class) {
+    group = "build"
+    description = "Copies production webpack output to go_http_server/static"
+    dependsOn("jsBrowserProductionWebpack")
+
+    // Single destination for all sources
+    into(rootProject.file("go_http_server/static"))
+
+    // Webpack bundles (minified)
+    from(layout.buildDirectory.dir("kotlin-webpack/js/productionExecutable"))
+
+    // index.html from processed resources
+    from(layout.buildDirectory.dir("processedResources/js/main")) {
+        include("index.html")
+    }
+
+    doFirst { println("Copying production static files to go_http_server/static...") }
+    doLast  { println("Production static files copied successfully!") }
+}
+
+/**
+ * Builds the Go HTTP server binary (CGO_ENABLED=0 avoids the macOS/Go-1.22 LC_UUID
+ * dyld crash that occurs with `go run` and cgo-linked binaries).
+ *
+ * Run:  ./gradlew :frontend:buildGoServer
+ */
+/**
+ * Builds a macOS-native binary for local execution.
+ * CGO_ENABLED=0 avoids the macOS/Go-1.22 LC_UUID dyld crash.
+ *
+ * Run:  ./gradlew :frontend:buildGoServer
+ */
+val buildGoServer by tasks.registering(Exec::class) {
+    group = "build"
+    description = "Compiles the Go HTTP server binary for the current OS (used by runGoServer* tasks)"
+    doNotTrackState("Compiles external Go binary")
+    workingDir(rootProject.file("go_http_server"))
+    commandLine("/bin/zsh", "-lc", "CGO_ENABLED=0 go build -o server main.go")
+}
+
+/**
+ * Cross-compiles a linux/amd64 static binary for the Docker scratch image.
+ * The output is named 'server' and placed in go_http_server/ next to the Dockerfile.
+ *
+ * Run:  ./gradlew :frontend:buildGoServerLinux
+ */
+val buildGoServerLinux by tasks.registering(Exec::class) {
+    group = "build"
+    description = "Cross-compiles the Go HTTP server as a linux/amd64 static binary for Docker scratch"
+    doNotTrackState("Cross-compiles Go binary for Linux")
+    workingDir(rootProject.file("go_http_server"))
+    // GOOS=linux GOARCH=amd64 targets the Docker scratch base image
+    commandLine("/bin/zsh", "-lc", "CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o server main.go")
+}
+
+/**
+ * Runs the Go HTTP server with development static files.
+ * Copies dev webpack output first, then starts the server on port 7070.
+ *
+ * Run:  ./gradlew :frontend:runGoServerDev
+ */
+val runGoServerDev by tasks.registering(Exec::class) {
+    group = "application"
+    description = "Runs the Go HTTP server with development static files"
+    dependsOn(copyDevStaticToGo, buildGoServer)
+
+    // Mark this task as not compatible with configuration cache
+    doNotTrackState("Runs external Go process")
+
+    // Run the pre-built binary (not `go run`) to avoid the macOS/Go-1.22 LC_UUID crash
+    workingDir(rootProject.file("go_http_server"))
+    commandLine("./server")
+}
+
+/**
+ * Runs the Go HTTP server with production static files.
+ * Copies prod webpack output first, then starts the server on port 7070.
+ *
+ * Run:  ./gradlew :frontend:runGoServerProd
+ */
+val runGoServerProd by tasks.registering(Exec::class) {
+    group = "application"
+    description = "Runs the Go HTTP server with production static files"
+    dependsOn(copyProdStaticToGo, buildGoServer)
+
+    // Mark this task as not compatible with configuration cache
+    doNotTrackState("Runs external Go process")
+
+    // Run the pre-built binary (not `go run`) to avoid the macOS/Go-1.22 LC_UUID crash
+    workingDir(rootProject.file("go_http_server"))
+    commandLine("./server")
+}
+
+/**
+ * Full Docker pipeline for the Go HTTP server (production):
+ *   1. jsBrowserProductionWebpack  – compile the KVision SPA
+ *   2. copyProdStaticToGo          – copy bundle + index.html to go_http_server/static/
+ *   3. buildGoServerLinux          – cross-compile a linux/amd64 static binary
+ *   4. docker build                – assemble the scratch image
+ *
+ * Run:   ./gradlew :frontend:dockerBuildGoServer
+ * Then:  docker-compose -f go_http_server/docker-compose.yml up
+ *   or:  docker run -p 7070:7070 go-http-server:latest
+ */
+val dockerBuildGoServer by tasks.registering(Exec::class) {
+    group = "build"
+    description = "Builds the Docker scratch image for the Go HTTP server (production bundle)"
+    dependsOn(copyProdStaticToGo, buildGoServerLinux)
+    doNotTrackState("Runs docker build")
+    workingDir(rootProject.file("go_http_server"))
+    commandLine("/bin/zsh", "-lc", "docker build -t go-http-server:latest .")
+}
+

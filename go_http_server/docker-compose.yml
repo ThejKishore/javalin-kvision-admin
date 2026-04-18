@@ -1,0 +1,11 @@
+services:
+  go-http-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: go-http-server:latest
+    container_name: go-http-server
+    ports:
+      - "7070:7070"
+    restart: unless-stopped
+

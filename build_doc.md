@@ -4,10 +4,12 @@
 > - Kotlin 2.3.10 
 > - KVision 9.4.0 
 > - Javalin 7.1.0 
-> - Java 23  
+> - Java 23
+> - Go 1.23+ (optional, for Go HTTP server)  
 > **Modules:** 
 > - `:frontend` (Kotlin/JS + webpack) · 
 > - `:app` (Kotlin/JVM, port 7070)
+> - `go_http_server` (Go HTTP server alternative, port 7070)
 
 ---
 
@@ -19,14 +21,15 @@
 4. [Local Development Build](#4-local-development-build)
 5. [Production Build](#5-production-build)
 6. [Running the App Locally](#6-running-the-app-locally)
-7. [Building the Docker Image](#7-building-the-docker-image)
-8. [Publishing to a Container Registry](#8-publishing-to-a-container-registry)
-   - [Docker Hub](#81-docker-hub)
-   - [AWS ECR](#82-aws-ecr)
-   - [GCP Artifact Registry](#83-gcp-artifact-registry)
-9. [Environment Variables & Configuration](#9-environment-variables--configuration)
-10. [Gradle Task Reference](#10-gradle-task-reference)
-11. [Troubleshooting](#11-troubleshooting)
+7. [Go HTTP Server (Alternative)](#7-go-http-server-alternative)
+8. [Building the Docker Image](#8-building-the-docker-image)
+9. [Publishing to a Container Registry](#9-publishing-to-a-container-registry)
+   - [Docker Hub](#91-docker-hub)
+   - [AWS ECR](#92-aws-ecr)
+   - [GCP Artifact Registry](#93-gcp-artifact-registry)
+10. [Environment Variables & Configuration](#10-environment-variables--configuration)
+11. [Gradle Task Reference](#11-gradle-task-reference)
+12. [Troubleshooting](#12-troubleshooting)
 
 ---
 
@@ -38,6 +41,7 @@
 | **Docker** | 24+ | Required for image build & publish steps |
 | **docker buildx** | bundled with Docker Desktop | Needed for multi-platform builds |
 | **Git** | any | — |
+| **Go** | 1.23+ | Optional, only for Go HTTP server alternative |
 
 > **Node.js is NOT required on your machine.** The Kotlin/JS Gradle plugin
 > downloads the correct Node.js version automatically into
@@ -56,11 +60,17 @@ admin-helper/
 │       ├── kotlin/         # KVision component code
 │       └── resources/
 │           └── index.html
+├── go_http_server/         # Go HTTP server alternative
+│   ├── main.go             # Go server implementation
+│   ├── go.mod              # Go module definition
+│   └── static/             # Generated static files (build output)
 ├── gradle/
 │   └── libs.versions.toml  # centralised dependency catalogue
 ├── gradle.properties       # Kotlin / KVision versions, Gradle flags
 ├── settings.gradle.kts
-└── Dockerfile              # Multi-stage production image
+├── Dockerfile              # Multi-stage production image
+├── docker-compose.yml      # Docker Compose orchestration
+└── build_doc.md            # This file
 ```
 
 ---
@@ -179,7 +189,85 @@ The KVision SPA is served by Javalin's webjar handler at
 
 ---
 
-## 7. Building the Docker Image
+## 7. Go HTTP Server (Alternative)
+
+Instead of using Javalin, you can serve the frontend using a lightweight Go HTTP server.
+This server serves the same frontend assets and provides SPA routing support.
+
+### 7a. Copy frontend assets to Go server (development)
+
+```bash
+./gradlew :frontend:copyDevStaticToGo
+```
+
+This copies the webpack development output to `go_http_server/static/` along with `index.html`.
+
+### 7b. Copy frontend assets to Go server (production)
+
+```bash
+./gradlew :frontend:copyProdStaticToGo
+```
+
+This copies the webpack production output to `go_http_server/static/` along with `index.html`.
+
+### 7c. Run the Go server (development - via Gradle)
+
+```bash
+./gradlew :frontend:runGoServerDev
+```
+
+This task:
+1. Compiles the frontend in development mode
+2. Copies static files to `go_http_server/static/`
+3. Starts the Go server on `http://localhost:7070`
+
+### 7d. Run the Go server (production - via Gradle)
+
+```bash
+./gradlew :frontend:runGoServerProd
+```
+
+This task:
+1. Compiles the frontend in production mode
+2. Copies static files to `go_http_server/static/`
+3. Starts the Go server on `http://localhost:7070`
+
+### 7e. Run the Go server manually
+
+After copying static files with the above Gradle tasks, you can run the Go server directly:
+
+```bash
+cd go_http_server
+go run main.go
+```
+
+Or build and run the Go binary:
+
+```bash
+cd go_http_server
+go build -o server main.go
+./server
+```
+
+### 7f. Go Server Features
+
+- **SPA Routing**: All non-asset requests are routed to `index.html` for hash-based routing support
+- **Asset Serving**: JavaScript, CSS, fonts, and other static files are served efficiently
+- **Minimal Dependencies**: Pure Go, no external dependencies
+- **Cross-platform**: Works on Linux, macOS, and Windows
+
+### Go Server Architecture
+
+The Go server (`go_http_server/main.go`):
+1. Creates a file server from the `static/` directory
+2. Intercepts all requests
+3. Serves static files directly if they exist
+4. Routes all other requests to `index.html` for SPA navigation
+5. Listens on port 7070
+
+---
+
+## 8. Building the Docker Image
 
 The `Dockerfile` at the project root uses a **two-stage** build:
 
@@ -231,11 +319,32 @@ docker buildx build \
 > `--push` sends directly to the registry; omit it to only build locally
 > (requires `--load` and a single `--platform` for local testing).
 
+### 8d. Using docker-compose
+
+You can also use docker-compose to build and run the image:
+
+```bash
+# Build and start the container
+docker-compose up --build
+
+# Run in background
+docker-compose up -d --build
+
+# View logs
+docker-compose logs -f
+
+# Stop services
+docker-compose down
+
+# Clean up images
+docker-compose down --rmi all
+```
+
 ---
 
-## 8. Publishing to a Container Registry
+## 9. Publishing to a Container Registry
 
-### 8.1 Docker Hub
+### 9.1 Docker Hub
 
 ```bash
 # 1. Log in
@@ -250,7 +359,7 @@ docker push <dockerhub-username>/admin-helper:latest
 docker push <dockerhub-username>/admin-helper:1.0.0
 ```
 
-### 8.2 AWS ECR
+### 9.2 AWS ECR
 
 ```bash
 # 1. Authenticate (replace <account-id> and <region>)
@@ -271,7 +380,7 @@ docker tag admin-helper:latest \
 docker push <account-id>.dkr.ecr.<region>.amazonaws.com/admin-helper:latest
 ```
 
-### 8.3 GCP Artifact Registry
+### 9.3 GCP Artifact Registry
 
 ```bash
 # 1. Configure Docker credential helper (one-time)
@@ -288,7 +397,7 @@ docker push \
 
 ---
 
-## 9. Environment Variables & Configuration
+## 10. Environment Variables & Configuration
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -306,14 +415,21 @@ docker run --rm \
 
 ---
 
-## 10. Gradle Task Reference
+## 11. Gradle Task Reference
 
 | Task | What it does |
 |------|-------------|
+| `./gradlew :frontend:jsBrowserDevelopmentWebpack` | Compile Kotlin/JS in dev mode → webpack bundle |
+| `./gradlew :frontend:jsBrowserProductionWebpack` | Compile Kotlin/JS in prod mode → webpack bundle |
 | `./gradlew :frontend:devWebjar` | Webpack dev bundle → webjar JAR |
 | `./gradlew :frontend:prodWebjar` | Webpack prod bundle → webjar JAR |
-| `./gradlew :app:runDev` | Run app with dev frontend on classpath |
-| `./gradlew :app:run` | Run app with prod frontend on classpath |
+| `./gradlew :frontend:copyDevStaticToGo` | Copy dev webpack output to `go_http_server/static/` |
+| `./gradlew :frontend:copyProdStaticToGo` | Copy prod webpack output to `go_http_server/static/` |
+| `./gradlew :frontend:runGoServerDev` | Build frontend (dev) + copy + run Go server |
+| `./gradlew :frontend:runGoServerProd` | Build frontend (prod) + copy + run Go server |
+| `./gradlew :app:runDev` | Run Javalin app with dev frontend on classpath |
+| `./gradlew :app:run` | Run Javalin app with prod frontend on classpath |
+| `./gradlew :app:shadowJar` | Build fat JAR with all dependencies included |
 | `./gradlew :app:installDist` | Full prod build → `app/build/install/app/` |
 | `./gradlew :app:distTar` | Full prod build → `.tar` archive |
 | `./gradlew :app:distZip` | Full prod build → `.zip` archive |
@@ -321,7 +437,7 @@ docker run --rm \
 
 ---
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 ### Gradle configuration-cache issues inside Docker
 
@@ -372,5 +488,77 @@ lsof -i :7070
 
 # Or change the host-side port mapping (container still binds 7070)
 docker run --rm -p 8080:7070 admin-helper:latest
+```
+
+### Go server static files not found
+
+```bash
+# Ensure you've run the copy task first
+./gradlew :frontend:copyProdStaticToGo
+
+# Verify static files were copied
+ls -la go_http_server/static/
+
+# Run the Go server manually to see logs
+cd go_http_server && go run main.go
+```
+
+### Webpack CSS/Font loader errors
+
+If you see errors like "Module parse failed: Unexpected token" for CSS files:
+
+1. Check `frontend/webpack.config.d/` for CSS loader configuration
+2. Ensure all `*.js` webpack config files are present
+3. Run `./gradlew clean` and rebuild:
+
+```bash
+./gradlew clean :frontend:jsBrowserProductionWebpack
+```
+
+### Go module initialization issues
+
+If you encounter Go module issues:
+
+```bash
+cd go_http_server
+go mod tidy
+go run main.go
+```
+
+---
+
+## Quick Start Guides
+
+### Fastest Development Setup (Javalin + Dev Frontend)
+
+```bash
+./gradlew :app:runDev
+# Server at http://localhost:7070
+```
+
+### Production Deployment (Javalin + Docker)
+
+```bash
+# Build and run
+docker-compose up --build
+
+# Or manually:
+./gradlew :app:shadowJar
+docker build -t admin-helper:latest .
+docker run -p 7070:7070 admin-helper:latest
+```
+
+### Alternative: Go Server (Development)
+
+```bash
+./gradlew :frontend:runGoServerDev
+# Server at http://localhost:7070
+```
+
+### Alternative: Go Server (Production)
+
+```bash
+./gradlew :frontend:runGoServerProd
+# Server at http://localhost:7070
 ```
 
