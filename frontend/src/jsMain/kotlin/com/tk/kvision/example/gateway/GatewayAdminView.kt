@@ -223,7 +223,6 @@ class GatewayAdminView : SimplePanel() {
                 val (badgeBg, badgeText) = when (route.routingType) {
                     "PATH"          -> "bg-gray-100 text-gray-700"
                     "REGEX"         -> "bg-yellow-100 text-yellow-700"
-                    "HEADER"        -> "bg-blue-100 text-blue-700"
                     "TRAFFIC_SPLIT" -> "bg-green-100 text-green-700"
                     else            -> "bg-gray-100 text-gray-700"
                 }.let { it.split(" ")[0] to it.split(" ")[1] }

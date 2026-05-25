@@ -6,7 +6,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class GatewayTarget(
     val url: String = "",
-    val weight: Int = 1
+    val weight: Int = 1,
+    @SerialName("header-match-name") val headerMatchName: String? = null,
+    @SerialName("header-match-value") val headerMatchValue: String? = null
 )
 
 @Serializable

@@ -29,7 +29,7 @@ object GatewayApiService {
 
     suspend fun listRoutes(): List<GatewayRoute> {
         return try {
-            val resp = window.fetch("/gateway/admin/routes").await()
+            val resp = window.fetch("http://localhost:8080/gateway/admin/routes").await()
             if (!resp.ok) return emptyList()
             val text = resp.text().await()
             json.decodeFromString<List<GatewayRoute>>(text)
@@ -41,35 +41,35 @@ object GatewayApiService {
 
     suspend fun createRoute(route: GatewayRoute): GatewayRoute {
         val body = json.encodeToString(route)
-        val resp = window.fetch("/gateway/admin/routes", makeInit("POST", body)).await()
+        val resp = window.fetch("http://localhost:8080/gateway/admin/routes", makeInit("POST", body)).await()
         val text = resp.text().await()
         return json.decodeFromString<GatewayRoute>(text)
     }
 
     suspend fun updateRoute(id: String, route: GatewayRoute): GatewayRoute {
         val body = json.encodeToString(route)
-        val resp = window.fetch("/gateway/admin/routes/$id", makeInit("PUT", body)).await()
+        val resp = window.fetch("http://localhost:8080/gateway/admin/routes/$id", makeInit("PUT", body)).await()
         val text = resp.text().await()
         return json.decodeFromString<GatewayRoute>(text)
     }
 
     suspend fun enableRoute(id: String) {
-        window.fetch("/gateway/admin/routes/$id/enable", makeInit("PATCH")).await()
+        window.fetch("http://localhost:8080/gateway/admin/routes/$id/enable", makeInit("PATCH")).await()
     }
 
     suspend fun disableRoute(id: String) {
-        window.fetch("/gateway/admin/routes/$id/disable", makeInit("PATCH")).await()
+        window.fetch("http://localhost:8080/gateway/admin/routes/$id/disable", makeInit("PATCH")).await()
     }
 
     suspend fun deleteRoute(id: String) {
-        window.fetch("/gateway/admin/routes/$id", makeInit("DELETE")).await()
+        window.fetch("http://localhost:8080/gateway/admin/routes/$id", makeInit("DELETE")).await()
     }
 
     // ── Health & reload ───────────────────────────────────────────────────
 
     suspend fun getHealth(): GatewayHealth? {
         return try {
-            val resp = window.fetch("/gateway/health").await()
+            val resp = window.fetch("http://localhost:8080/gateway/health").await()
             val text = resp.text().await()
             json.decodeFromString<GatewayHealth>(text)
         } catch (e: Exception) {
@@ -78,7 +78,7 @@ object GatewayApiService {
     }
 
     suspend fun reloadGateway(): ReloadResponse {
-        val resp = window.fetch("/gateway/admin/reload", makeInit("POST")).await()
+        val resp = window.fetch("http://localhost:8080/gateway/admin/reload", makeInit("POST")).await()
         val text = resp.text().await()
         return json.decodeFromString<ReloadResponse>(text)
     }
@@ -87,7 +87,7 @@ object GatewayApiService {
 
     suspend fun getChangeLogs(limit: Int = 100): List<GatewayChangeLog> {
         return try {
-            val resp = window.fetch("/gateway/admin/change-logs?limit=$limit").await()
+            val resp = window.fetch("http://localhost:8080/gateway/admin/change-logs?limit=$limit").await()
             val text = resp.text().await()
             val wrapper = json.decodeFromString<ChangeLogsResponse>(text)
             wrapper.logs

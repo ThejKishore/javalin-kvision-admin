@@ -22,7 +22,18 @@ import io.kvision.panel.SimplePanel
 private data class TargetRow(
     val urlInput: TextInput,
     val weightInput: NumericInput,
+    val headerMatchNameInput: TextInput,
+    val headerMatchValueInput: TextInput,
+    val weightWrapper: Div,
+    val headerMatchWrapper: Div,
     val wrapper: Div
+)
+
+// Allowed LB types per routing type
+private val ROUTING_LB_OPTIONS = mapOf(
+    "PATH"          to listOf("ROUND_ROBIN" to "Round Robin", "RANDOM" to "Random"),
+    "REGEX"         to listOf("ROUND_ROBIN" to "Round Robin", "RANDOM" to "Random"),
+    "TRAFFIC_SPLIT" to listOf("WEIGHTED" to "Weighted", "HEADER" to "Header-Based")
 )
 
 private data class HdrEntry(
@@ -44,10 +55,7 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     private lateinit var loadBalancerSelect: SelectInput
     private lateinit var stripPrefixInput: TextInput
     private lateinit var timeoutInput: NumericInput
-    private lateinit var headerMatchNameInput: TextInput
-    private lateinit var headerMatchValueInput: TextInput
     private lateinit var enabledCheck: CheckBoxInput
-    private lateinit var headerMatchSection: Div
 
     // ── Targets tab ────────────────────────────────────────────────────────
     private lateinit var targetsContainer: Div
@@ -95,6 +103,7 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     // ── State ──────────────────────────────────────────────────────────────
     private var isCreate = true
     private var editingRoute: GatewayRoute = GatewayRoute()
+    private var dialogBuilt = false
 
     // ── Tabs ───────────────────────────────────────────────────────────────
     private var activeTab = 0
@@ -114,7 +123,6 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     private val primaryBtnCss       = "flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-colors"
     private val tabActiveCss        = "cursor-pointer select-none px-4 py-3 text-sm font-medium text-blue-600 border-b-2 border-blue-600 -mb-px bg-white whitespace-nowrap"
     private val tabInactiveCss      = "cursor-pointer select-none px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700 whitespace-nowrap"
-    private val headerMatchCss      = "grid grid-cols-2 gap-4 p-4 bg-blue-50 rounded-lg border border-blue-200"
     private val checkboxCss         = "w-4 h-4 rounded border-gray-300 text-blue-600"
     private val targetUrlInputCss   = "flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
     private val targetWeightInputCss = "w-20 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -196,6 +204,8 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
     // ── Dialog structure ───────────────────────────────────────────────────
 
     private fun buildDialog() {
+        tabButtons.clear()
+        tabPanels.clear()
         div(className = dialogWrapperCss) {
             buildDialogHeader(this)
             buildTabNav(this)
@@ -230,7 +240,17 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
         tabButtons.forEachIndexed { i, btn ->
             btn.getElement()?.className = tabBtnCss(i == index)
         }
-        tabPanels.forEachIndexed { i, panel -> panel.visible = (i == index) }
+        tabPanels.forEachIndexed { i, panel ->
+            val show = (i == index)
+            panel.visible = show
+            // Force DOM visibility directly — KVision may not flush visible changes
+            // on components that were hidden before first render
+            if (show) {
+                panel.getElement()?.asDynamic()?.style?.removeProperty("display")
+            } else {
+                panel.getElement()?.asDynamic()?.style?.setProperty("display", "none")
+            }
+        }
     }
 
     private fun buildTabContent(container: Div) {
@@ -241,14 +261,20 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
             val headersTab = buildHeadersTab()
 
             tabPanels.addAll(listOf(basicTab, targetsTab, policiesTab, headersTab))
-            targetsTab.visible = false
-            policiesTab.visible = false
-            headersTab.visible = false
 
+            // Add ALL panels to DOM first, then hide the inactive ones.
+            // Setting visible=false BEFORE add() prevents KVision from rendering
+            // the component, so visible=true later has nothing to show.
             add(basicTab)
             add(targetsTab)
             add(policiesTab)
             add(headersTab)
+
+            // Use KVision visible flag for initial hide — DOM hide is applied via
+            // setActiveTab() once elements are in the DOM.
+            targetsTab.visible = false
+            policiesTab.visible = false
+            headersTab.visible = false
         }
     }
 
@@ -279,22 +305,30 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
                 routingTypeSelect = selectInput(
                     options = listOf(
                         "PATH" to "PATH", "REGEX" to "REGEX",
-                        "HEADER" to "HEADER", "TRAFFIC_SPLIT" to "TRAFFIC SPLIT"
+                        "TRAFFIC_SPLIT" to "TRAFFIC SPLIT"
                     ),
                     value = "PATH", className = inputCss
                 ) {
-                    onChange { headerMatchSection.visible = (this.value == "HEADER") }
+                    onChange {
+                        val rt = this.value ?: "PATH"
+                        val lbOpts = ROUTING_LB_OPTIONS[rt] ?: ROUTING_LB_OPTIONS["PATH"]!!
+                        loadBalancerSelect.options = lbOpts
+                        val firstLb = lbOpts.first().first
+                        loadBalancerSelect.value = firstLb
+                        onLbTypeChanged(firstLb)
+                    }
                 }
             }
             formField("Load Balancer") {
                 loadBalancerSelect = selectInput(
                     options = listOf(
                         "ROUND_ROBIN" to "Round Robin",
-                        "WEIGHTED" to "Weighted",
                         "RANDOM" to "Random"
                     ),
                     value = "ROUND_ROBIN", className = inputCss
-                )
+                ) {
+                    onChange { onLbTypeChanged(this.value ?: "ROUND_ROBIN") }
+                }
             }
             formField("Strip Prefix") {
                 stripPrefixInput = textInput(className = inputCss) { placeholder = "/api/v1" }
@@ -304,15 +338,6 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
             }
         }
 
-        headerMatchSection = panel.div(className = headerMatchCss) {
-            formField("Header Match Name") {
-                headerMatchNameInput = textInput(className = inputCss) { placeholder = "X-Tenant-Id" }
-            }
-            formField("Header Match Value") {
-                headerMatchValueInput = textInput(className = inputCss) { placeholder = "tenantA" }
-            }
-            visible = false
-        }
 
         panel.div(className = enabledRowCss) {
             enabledCheck = checkBoxInput(value = true, className = checkboxCss)
@@ -336,21 +361,37 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
         panel.div(className = sectionHeaderCss) {
             span("Target Servers", className = subheadingCss)
             button("Add Target", icon = "fas fa-plus", className = targetAddBtnCss) {
-                onClick { addTargetRow("", 1) }
+                onClick { addTargetRow("", 1, "", "", loadBalancerSelect.value ?: "ROUND_ROBIN") }
             }
         }
         targetsContainer = panel.div(className = listContainerCss)
         return panel
     }
 
-    private fun addTargetRow(url: String, weight: Int) {
+    private fun onLbTypeChanged(lbType: String) {
+        targetRows.forEach { row ->
+            row.weightWrapper.visible = (lbType == "WEIGHTED")
+            row.headerMatchWrapper.visible = (lbType == "HEADER")
+        }
+    }
+
+    private fun addTargetRow(url: String, weight: Int, hdrMatchName: String, hdrMatchValue: String, lbType: String = "ROUND_ROBIN") {
         val urlField = TextInput(value = url, className = targetUrlInputCss)
         urlField.placeholder = "http://backend:8080"
 
         val weightField = NumericInput(value = weight.toDouble(), min = 1, max = 100, decimals = 0, className = targetWeightInputCss)
 
-        val row = TargetRow(urlField, weightField, Div())
+        val hdrNameField = TextInput(value = hdrMatchName, className = hdrInputCss)
+        hdrNameField.placeholder = "X-User-Group"
 
+        val hdrValueField = TextInput(value = hdrMatchValue, className = hdrInputCss)
+        hdrValueField.placeholder = "expected-value"
+
+        val weightWrapperDiv = Div()
+        val hdrMatchWrapperDiv = Div()
+
+
+        val row = TargetRow(urlField, weightField, hdrNameField, hdrValueField, weightWrapperDiv, hdrMatchWrapperDiv, Div())
         val wrapperDiv = row.wrapper
         wrapperDiv.addCssClass("flex")
         wrapperDiv.addCssClass("items-end")
@@ -365,10 +406,29 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
             span("URL", className = fieldLabelSmallCss)
             add(urlField)
         }
-        wrapperDiv.div(className = flexColCss) {
-            span("Weight", className = fieldLabelSmallCss)
-            add(weightField)
+
+        // Weight field (shown for WEIGHTED lb)
+        weightWrapperDiv.addCssClass("flex")
+        weightWrapperDiv.addCssClass("flex-col")
+        weightWrapperDiv.span("Weight", className = fieldLabelSmallCss)
+        weightWrapperDiv.add(weightField)
+        weightWrapperDiv.visible = (lbType == "WEIGHTED")
+        wrapperDiv.add(weightWrapperDiv)
+
+        // Per-target header match (shown for HEADER lb)
+        hdrMatchWrapperDiv.addCssClass("flex")
+        hdrMatchWrapperDiv.addCssClass("gap-2")
+        hdrMatchWrapperDiv.div(className = flexColCss) {
+            span("Header Name", className = fieldLabelSmallCss)
+            add(hdrNameField)
         }
+        hdrMatchWrapperDiv.div(className = flexColCss) {
+            span("Expected Value", className = fieldLabelSmallCss)
+            add(hdrValueField)
+        }
+        hdrMatchWrapperDiv.visible = (lbType == "HEADER")
+        wrapperDiv.add(hdrMatchWrapperDiv)
+
         wrapperDiv.button("", icon = "fas fa-times", className = targetRemoveBtnCss) {
             onClick {
                 targetRows.remove(row)
@@ -597,14 +657,21 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
 
         nameInput.value = r.name
         pathPatternInput.value = r.pathPattern
-        routingTypeSelect.value = r.routingType.ifEmpty { "PATH" }
-        loadBalancerSelect.value = r.loadBalancerType.ifEmpty { "ROUND_ROBIN" }
+        val rt = r.routingType.ifEmpty { "PATH" }.let { if (it == "HEADER") "TRAFFIC_SPLIT" else it }
+        routingTypeSelect.value = rt
+        routingTypeSelect.getElement()?.asDynamic()?.value = rt
+
+        // Set allowed LB options for this routing type
+        val lbOpts = ROUTING_LB_OPTIONS[rt] ?: ROUTING_LB_OPTIONS["PATH"]!!
+        loadBalancerSelect.options = lbOpts
+        val lb = r.loadBalancerType.ifEmpty { lbOpts.first().first }
+            .let { if (lbOpts.none { opt -> opt.first == it } ) lbOpts.first().first else it }
+        loadBalancerSelect.value = lb
+        loadBalancerSelect.getElement()?.asDynamic()?.value = lb
+
         stripPrefixInput.value = r.stripPrefix ?: ""
         timeoutInput.value = (if (r.timeoutMs > 0) r.timeoutMs else 5000).toDouble()
-        headerMatchNameInput.value = r.headerMatchName ?: ""
-        headerMatchValueInput.value = r.headerMatchValue ?: ""
         enabledCheck.value = r.enabled
-        headerMatchSection.visible = (r.routingType == "HEADER")
 
         pathPatternInput.getElement()?.asDynamic()?.value = r.pathPattern
         stripPrefixInput.getElement()?.asDynamic()?.value = r.stripPrefix ?: ""
@@ -613,7 +680,9 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
         targetRows.clear()
         targetsContainer.removeAll()
         val targets = if (r.targets.isEmpty()) listOf(GatewayTarget("", 1)) else r.targets
-        targets.forEach { addTargetRow(it.url, it.weight) }
+        targets.forEach { addTargetRow(it.url, it.weight, it.headerMatchName ?: "", it.headerMatchValue ?: "", lb) }
+        // Sync visibility of weight/header-match wrappers after rows are built
+        onLbTypeChanged(lb)
 
         val rl = r.rateLimitPolicy
         rlEnabledCheck.value = rl?.enabled ?: false
@@ -665,12 +734,17 @@ class RouteFormModal(private val onSave: () -> Unit) : SimplePanel() {
             loadBalancerType = loadBalancerSelect.value ?: "ROUND_ROBIN",
             stripPrefix = stripPrefixInput.value?.takeIf { it.isNotBlank() },
             timeoutMs = timeoutInput.value?.toInt() ?: 5000,
-            headerMatchName = headerMatchNameInput.value?.takeIf { it.isNotBlank() },
-            headerMatchValue = headerMatchValueInput.value?.takeIf { it.isNotBlank() },
+            headerMatchName = null,
+            headerMatchValue = null,
             enabled = enabledCheck.value,
             targets = targetRows
                 .filter { (it.urlInput.value ?: "").isNotBlank() }
-                .map { GatewayTarget(it.urlInput.value ?: "", it.weightInput.value?.toInt() ?: 1) },
+                .map { GatewayTarget(
+                    url = it.urlInput.value ?: "",
+                    weight = it.weightInput.value?.toInt() ?: 1,
+                    headerMatchName = it.headerMatchNameInput.value?.takeIf { v -> v.isNotBlank() },
+                    headerMatchValue = it.headerMatchValueInput.value?.takeIf { v -> v.isNotBlank() }
+                ) },
             rateLimitPolicy = if (rlEnabledCheck.value) RateLimitPolicy(
                 enabled = true,
                 requestsPerSecond = rlRps.value?.toInt() ?: 100,
