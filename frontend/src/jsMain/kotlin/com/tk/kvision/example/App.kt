@@ -1,6 +1,7 @@
 package com.tk.kvision.example
 
 import com.tk.kvision.example.config.ConfigServerView
+import com.tk.kvision.example.database.DatabaseAdminView
 import com.tk.kvision.example.gateway.GatewayAdminView
 import com.tk.kvision.example.shared.SideMenuView
 import io.kvision.Application
@@ -23,9 +24,10 @@ class App : Application() {
     private val contentAreaCss = "flex-1 overflow-hidden flex flex-col"
 
     override fun start() {
-        // Create the two main content views once
-        val gatewayView = GatewayAdminView()
-        val configView = ConfigServerView().also { it.visible = false }
+        // Create the main content views once
+        val gatewayView  = GatewayAdminView()
+        val configView   = ConfigServerView().also { it.visible = false }
+        val databaseView = DatabaseAdminView().also { it.visible = false }
 
         root("kvapp") {
             // Outer shell: sidebar + content area, full-screen
@@ -33,14 +35,16 @@ class App : Application() {
 
                 // ── Left sidebar navigation ──────────────────────────────
                 add(SideMenuView { selectedId ->
-                    gatewayView.visible = (selectedId == "gateway")
-                    configView.visible  = (selectedId == "config")
+                    gatewayView.visible  = (selectedId == "gateway")
+                    configView.visible   = (selectedId == "config")
+                    databaseView.visible = (selectedId == "database")
                 })
 
                 // ── Main content area ─────────────────────────────────────
                 div(className = contentAreaCss) {
                     add(gatewayView)
                     add(configView)
+                    add(databaseView)
                 }
             }
         }

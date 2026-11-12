@@ -52,8 +52,9 @@ class SideMenuView(private val onSelect: (String) -> Unit) : SimplePanel() {
         // ── Nav items ────────────────────────────────────────────────────
         div(className = navContainerCss) {
             sectionLabel("Main")
-            navItem("gateway", "fas fa-route", "Gateway Admin UI")
-            navItem("config", "fas fa-cogs", "Config Server UI")
+            navItem("gateway",  "fas fa-route",    "Gateway Admin UI")
+            navItem("config",   "fas fa-cogs",      "Config Server UI")
+            navItem("database", "fas fa-database",  "Database Admin UI")
         }
 
         // ── Footer ────────────────────────────────────────────────────────
